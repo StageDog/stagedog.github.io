@@ -2,15 +2,6 @@
 
 {{ prolog }}
 
-以下是人工配置教程; 你直接找一款 Agent 软件 (新手推荐 Deepseek Harness), 配置好 AI, 复制下面一段发给它也是可以的:
-
-```text
-我想制作带前端界面或脚本的酒馆角色卡, 现在需要配置环境
-请你阅读 https://stagedog.github.io/青空莉/工具经验/实时编写前端界面或脚本/环境准备/ 和 https://github.com/StageDog/tavern_helper_template 帮我配置
-```
-
----
-
 ## 安装 Git
 
 请通过 [Git 官网](https://git-scm.com/downloads/win) 下载 Git 安装包
