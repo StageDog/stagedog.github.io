@@ -44,7 +44,7 @@
 : [帖子](https://discord.com/channels/1134557553011998840/1322860907147034625) / {stagedog_download}`说明和内容均在角色卡中 <src/世界书/邪恶指引/邪恶指引.png>`
 
 可点击的选择框 (改自柏柏的[【世界书+正则】行动选择框](https://discord.com/channels/1291925535324110879/1339825625782816788))
-: [帖子](https://discord.com/channels/1291925535324110879/1339825625782816788) / {stagedog_download}`说明和内容均在角色卡中 <src/世界书/可点击的选择框/可点击的选择框.png>` / {stagedog_path}`源文件 <src/世界书/可点击的选择框>`
+: [帖子](https://discord.com/channels/1291925535324110879/1339825625782816788) / {stagedog_download}`酒馆助手4.13.0以上可直接导入世界书 <src/世界书/可点击的选择框/【可点击的选择框】.json>` / {stagedog_download}`说明和内容均在角色卡中 <src/世界书/可点击的选择框/可点击的选择框.png>` / {stagedog_path}`源文件 <src/世界书/可点击的选择框>`
 
 (青空莉作品集_正则)=
 
@@ -225,6 +225,12 @@ token 数过多提醒: 防止玩傻子 AI
   import 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/酒馆助手/禁用酒馆助手宏和提示词模板/index.js'
   :::
   [帖子1](https://discord.com/channels/1134557553011998840/1423948144072327229) / [帖子2](https://discord.com/channels/1291925535324110879/1423948388906565794) / {stagedog_path}`源文件和说明 <src/酒馆助手/禁用酒馆助手宏和提示词模板>`
+
+全局正则捆绑包: 将正则捆绑到脚本上, 随脚本导入、开关
+: :::{code-block} js
+  import 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/酒馆助手/全局正则捆绑包/index.js'
+  :::
+  [帖子1](https://discord.com/channels/1134557553011998840/1578373468398035035) / [帖子2](https://discord.com/channels/1291925535324110879/1578373516493983855) / {stagedog_path}`源文件和说明 <src/酒馆助手/全局正则捆绑包>`
 
 流式楼层界面框架
 : 直接使用{doc}`流式传输前端界面 </青空莉/工具经验/实时编写前端界面或脚本/index>`, 要求 AI 制作 `流式前端界面` 即可.
