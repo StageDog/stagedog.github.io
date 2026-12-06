@@ -232,6 +232,21 @@ eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (new_variables, old_variables) => {
 
 ::::
 
+### BEFORE_MESSAGE_UPDATE: 变量更新结果存储到楼层前
+
+通过监听 "变量更新结果存储到楼层前" 事件 (`Mvu.events.BEFORE_MESSAGE_UPDATE`), 你可以获得变量的最终更新结果、被更新的楼层号、页号，以及该楼层的回复文本.
+
+比如, 我们可以这样检测第 10 楼变量发生了更新:
+
+```js
+await waitGlobalInitialized('Mvu');
+eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ message_id }) => {
+  if (message_id === 10) {
+    toastr.success(`第 10 楼的变量更新了!`);
+  }
+});
+```
+
 ## 仅用于脚本的 MVU 变量
 
 既然脚本能做到这么多功能, 那么我们很可能会想设置一些变量只给脚本用……
@@ -306,6 +321,43 @@ await Mvu.replaceMvuData(new_data, { type: 'message', message_id: getCurrentMess
 
 :::
 ::::
+
+## 主动调用额外模型解析
+
+MVU 提供了两种变量更新方式: 在剧情 AI 回复时更新, 或在剧情 AI 回复结束后, 调用额外摸型来解析剧情、更新变量.
+
+你可以通过 `Mvu.invokeExtraModelWithStrategy` 来主动调用额外模型:
+
+```js
+await waitGlobalInitialized('Mvu');
+
+// 调用额外模型更新变量, 并获取解析结果
+const update_block = await Mvu.invokeExtraModelWithStrategy();
+
+// 解析结果正常, 将解析结果写回到当前楼层
+if (update_block !== null) {
+  const old_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+  const new_data = await Mvu.parseMessage(update_block, old_data);
+  await Mvu.replaceMvuData(new_data, { type: 'message', message_id: 'latest' });
+}
+```
+
+除了让额外模型更新变量, 你还可以自定义任务. 比如, 利用额外模型进行剧情总结:
+
+```js
+await waitGlobalInitialized('Mvu');
+const summary = await Mvu.invokeExtraModelWithStrategy({
+  task: '请用一句话总结最近一轮剧情, 并用 <summary></summary> 包裹。',
+  user_input: '请开始总结。',
+  validate_result: result => {
+    const matched = result.match(/<summary>([\s\S]*?)<\/summary>/);
+    if (!matched) {
+      throw new Error('回复中缺少 <summary> 标签');
+    }
+    return matched[1].trim();
+  },
+});
+```
 
 ## 用变量激活绿灯
 
