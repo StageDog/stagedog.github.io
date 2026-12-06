@@ -322,43 +322,6 @@ await Mvu.replaceMvuData(new_data, { type: 'message', message_id: getCurrentMess
 :::
 ::::
 
-## 主动调用额外模型解析
-
-MVU 提供了两种变量更新方式: 在剧情 AI 回复时更新, 或在剧情 AI 回复结束后, 调用额外摸型来解析剧情、更新变量.
-
-你可以通过 `Mvu.invokeExtraModelWithStrategy` 来主动调用额外模型:
-
-```js
-await waitGlobalInitialized('Mvu');
-
-// 调用额外模型更新变量, 并获取解析结果
-const update_block = await Mvu.invokeExtraModelWithStrategy();
-
-// 解析结果正常, 将解析结果写回到当前楼层
-if (update_block !== null) {
-  const old_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
-  const new_data = await Mvu.parseMessage(update_block, old_data);
-  await Mvu.replaceMvuData(new_data, { type: 'message', message_id: 'latest' });
-}
-```
-
-除了让额外模型更新变量, 你还可以自定义任务. 比如, 利用额外模型进行剧情总结:
-
-```js
-await waitGlobalInitialized('Mvu');
-const summary = await Mvu.invokeExtraModelWithStrategy({
-  task: '请用一句话总结最近一轮剧情, 并用 <summary></summary> 包裹。',
-  user_input: '请开始总结。',
-  validate_result: result => {
-    const matched = result.match(/<summary>([\s\S]*?)<\/summary>/);
-    if (!matched) {
-      throw new Error('回复中缺少 <summary> 标签');
-    }
-    return matched[1].trim();
-  },
-});
-```
-
 ## 用变量激活绿灯
 
 我们可以用青空莉在{doc}`/青空莉/工具经验/酒馆如何处理世界书/激活/index`中提到的 "自行编写代码控制条目的激活" 方法之一——`injectPrompts` 来将变量值转换为可以激活绿灯的预扫描文本:
@@ -445,7 +408,9 @@ injectPrompts([
 
 ## 在代码中请求 AI 生成并用结果更新变量
 
-你当然可以在前端界面或脚本中直接请求 AI 生成, 而生成结果中如果有 `<JSONPatch>` 等变量更新命令, 你也可以解析它并更新变量.
+### 使用 `generate` 自行组装 AI 请求
+
+你当然可以在前端界面或脚本中直接请求 AI 生成剧情, 而生成结果中如果有 `<JSONPatch>` 等变量更新命令, 你也可以解析它并更新变量.
 
 ```ts
 await waitGlobalInitialized('Mvu');
@@ -474,6 +439,49 @@ await Mvu.replaceMvuData(data, { type: 'message', message_id: getCurrentMessageI
 ```ts
 // 将回复和变量结果创建为新的楼层
 await createChatMessages([{ role: 'assistant', message, data }]);
+```
+
+### 使用 `Mvu.invokeExtraModelWithStrategy` 调用额外模型解析
+
+MVU 提供了两种变量更新方式: "随 AI 输出" 和 "额外模型解析".
+
+- 随 AI 输出: AI 在回复剧情时就更新变量
+- 额外模型解析: 先由一个 AI 专门输出剧情，再由一个 AI 专门解析剧情来更新变量
+
+:::{figure} 变量更新方式.png
+:::
+
+如果玩家已经在 MVU 里配置了额外模型配置, 比起用 `generate` 自行组装变量更新命令, 你可以通过 `Mvu.invokeExtraModelWithStrategy` 来调用 MVU 额外模型来更新变量:
+
+```js
+await waitGlobalInitialized('Mvu');
+
+// 调用额外模型更新变量, 并获取解析结果
+const update_block = await Mvu.invokeExtraModelWithStrategy();
+
+// 解析结果正常, 将解析结果写回到当前楼层
+if (update_block !== null) {
+  const old_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+  const new_data = await Mvu.parseMessage(update_block, old_data);
+  await Mvu.replaceMvuData(new_data, { type: 'message', message_id: 'latest' });
+}
+```
+
+或者, 你还可以自定义任务. 比如, 利用额外模型进行剧情总结:
+
+```js
+await waitGlobalInitialized('Mvu');
+const summary = await Mvu.invokeExtraModelWithStrategy({
+  task: '请用一句话总结最近一轮剧情, 并用 <summary></summary> 包裹。',
+  user_input: '请开始总结。',
+  validate_result: result => {
+    const matched = result.match(/<summary>([\s\S]*?)<\/summary>/);
+    if (!matched) {
+      throw new Error('回复中缺少 <summary> 标签');
+    }
+    return matched[1].trim();
+  },
+});
 ```
 
 ## 用脚本实现更多功能
